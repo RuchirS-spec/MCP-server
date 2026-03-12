@@ -1,0 +1,48 @@
+﻿services:
+
+  langflow:
+    image: langflowai/langflow:latest
+    ports:
+      - "7860:7860"
+    volumes:
+      - ./flows:/app/flows
+      - langflow-data:/app/langflow
+    environment:
+      LANGFLOW_LOAD_FLOWS_PATH: /app/flows
+      LANGFLOW_AUTO_LOGIN: "false"
+      LANGFLOW_SUPERUSER: 
+      LANGFLOW_SUPERUSER_PASSWORD: 
+      OPENAI_API_KEY: 
+      LIVEKIT_URL: 
+      LIVEKIT_API_KEY: 
+      LIVEKIT_API_SECRET: 
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: langflow
+      POSTGRES_PASSWORD: 
+      POSTGRES_DB: langflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  livekit:
+    image: livekit/livekit-server:latest
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    environment:
+      LIVEKIT_API_KEY: 
+      LIVEKIT_API_SECRET: 
+    restart: unless-stopped
+
+volumes:
+  langflow-data:
+  postgres-data:
